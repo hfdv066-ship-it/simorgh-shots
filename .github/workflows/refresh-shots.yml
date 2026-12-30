@@ -1,0 +1,31 @@
+name: Refresh ARMv7 screenshots
+on:
+  push:
+    paths:
+      - '.github/workflows/refresh-shots.yml'
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download new screenshots
+        run: |
+          set -e
+          curl -fsSL 'https://tmpfiles.org/dl/1798625457.9bf3e7e12b12eb48/wPe3wdf5FlpR/armv7-n900-home.png' -o armv7-n900-home.png
+          curl -fsSL 'https://tmpfiles.org/dl/1798625474.661fc74a5fde0395/wieJwIfBOo6s/armv7-n900-page2.png' -o armv7-n900-page2.png
+          curl -fsSL 'https://tmpfiles.org/dl/1798625459.e7ad11a5362d0651/wfeOwYfhOcLg/armv7-n900-app-about.png' -o armv7-n900-app-about.png
+          curl -fsSL 'https://tmpfiles.org/dl/1798625460.b760686d3fa8b7cd/wpeUwefIOBoD/armv7-n900-home-restored.png' -o armv7-n900-home-restored.png
+      - name: Verify and commit
+        run: |
+          set -e
+          test "$(stat -c%s armv7-n900-home.png)" -eq 11744
+          test "$(stat -c%s armv7-n900-page2.png)" -eq 9329
+          test "$(stat -c%s armv7-n900-app-about.png)" -eq 6248
+          test "$(stat -c%s armv7-n900-home-restored.png)" -eq 9327
+          git config user.name 'Simorgh Screenshots'
+          git config user.email 'dev@simorgh.os'
+          git add armv7-n900-*.png
+          git commit -m 'Update ARMv7 glass UI screenshots (800x480)'
+          git push
